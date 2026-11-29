@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>mc-world-map · browser demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <p class="brand">mc-world-map</p>
+        <h1>Region tile map</h1>
+        <p class="lede">
+          Pick a Java Edition <code>region</code> folder. Each
+          <code>.mca</code> is rendered one at a time into a 512×512 PNG tile,
+          drawn onto the map as it finishes. Nothing leaves your browser.
+        </p>
+      </header>
+
+      <div class="controls">
+        <button type="button" class="btn btn-primary" id="pick-folder">
+          Choose region folder
+        </button>
+        <button type="button" class="btn btn-secondary" id="export-png" disabled>
+          Export merged PNG
+        </button>
+        <input
+          type="file"
+          id="folder-input"
+          webkitdirectory
+          directory
+          multiple
+          hidden
+          accept=".mca"
+        />
+      </div>
+
+      <div class="toolbar">
+        <div class="overlay-options">
+          <label class="check">
+            <input type="checkbox" id="opt-axes" />
+            Show axes
+          </label>
+          <label class="check check-number">
+            Grid
+            <input
+              type="number"
+              id="opt-grid-step"
+              min="0"
+              max="64"
+              step="1"
+              value="0"
+              title="0 = off; 1 = every 16 blocks; 2 = every 32 blocks; …"
+            />
+            <span class="check-hint">×16 blocks</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="progress-block">
+        <div class="progress-track">
+          <progress id="progress" max="100" value="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></progress>
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <p class="status" id="status" role="status"></p>
+        <p class="meta" id="meta"></p>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <canvas id="map-canvas" width="960" height="640" aria-label="World map"></canvas>
+        </div>
+        <p class="canvas-hint">
+          Scroll to zoom · drag to pan ·
+          <button type="button" class="text-link" id="reset-view">reset view</button>
+        </p>
+      </div>
+
+      <p class="hint">
+        Serve this folder over localhost (ES modules + workers). Example:
+        <code>python -m http.server 8080 --directory web</code>
+        then open <code>http://localhost:8080</code>.
+      </p>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

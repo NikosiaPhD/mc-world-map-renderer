@@ -1,0 +1,22 @@
+[project]
+name = "mc-world-map"
+version = "0.1.0"
+description = "Read-only renderer of a flat 2D map from a Java Edition Minecraft world"
+readme = "README.md"
+authors = [
+    { name = "Niko", email = "162730871+NikosiaPhD@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "amulet-nbt~=2.1",
+    "lz4>=4.3",
+    "numpy>=1.26",
+    "pillow>=10",
+]
+
+[project.scripts]
+mc-map = "mc_world_map.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.14,<0.12.0"]
+build-backend = "uv_build"
