@@ -43,7 +43,6 @@ const els = {
   progress: document.getElementById("progress"),
   progressFill: document.getElementById("progress-fill"),
   status: document.getElementById("status"),
-  meta: document.getElementById("meta"),
   canvas: document.getElementById("map-canvas"),
   stage: document.getElementById("stage"),
 };
@@ -197,7 +196,6 @@ function zoomAt(screenX, screenY, factor) {
   camY = screenY - wz * camScale;
   clampCamera();
   redraw();
-  updateMeta();
 }
 
 function gridStepBlocks() {
@@ -210,20 +208,6 @@ function clearView() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
-}
-
-function updateMeta() {
-  if (!mapW) {
-    els.meta.textContent = "";
-    return;
-  }
-  const cols = maxRX - minRX + 1;
-  const rows = maxRZ - minRZ + 1;
-  const zoomVsFit = camScale / fitScale;
-  const zoomPct = (zoomVsFit * 100).toFixed(zoomVsFit < 0.1 ? 2 : 0);
-  els.meta.textContent =
-    `${cols}×${rows} regions · map ${mapW}×${mapH} px · ` +
-    `zoom ${zoomPct}% of fit · regions (${minRX}…${maxRX}, ${minRZ}…${maxRZ})`;
 }
 
 function paintTile(regionX, regionZ, bitmap) {
@@ -346,7 +330,6 @@ async function processRegions(files) {
     setProgress(0, 0);
     mapW = mapH = 0;
     clearView();
-    updateMeta();
     busy = false;
     els.pickBtn.disabled = false;
     return;
@@ -354,7 +337,6 @@ async function processRegions(files) {
 
   const { cols, rows } = computeFitFromRegions(files);
   redraw();
-  updateMeta();
   setProgress(0, files.length);
   setStatus(
     `Fitting ${cols}×${rows} regions (${mapW}×${mapH} px) into ${VIEW_WIDTH}×${VIEW_HEIGHT} view…`,
@@ -452,7 +434,7 @@ async function processRegions(files) {
           ? ` · ${skipped} skipped`
           : "";
         setStatus(
-          `Done — ${done} tile${done === 1 ? "" : "s"} in ${formatDuration(totalMs)}${skipNote}.`,
+          `Done! ${done} tile${done === 1 ? "" : "s"} in ${formatDuration(totalMs)}${skipNote}.`,
         );
       }
       els.exportBtn.disabled = done === 0;
@@ -510,7 +492,7 @@ els.exportBtn.addEventListener("click", async () => {
   try {
     if (mapW > EXPORT_MAX_EDGE || mapH > EXPORT_MAX_EDGE) {
       throw new Error(
-        `Full map is ${mapW}×${mapH} px — too large to export as one PNG (max edge ${EXPORT_MAX_EDGE}).`,
+        `Full map is ${mapW}×${mapH} px, too large to export as one PNG (max edge ${EXPORT_MAX_EDGE}).`,
       );
     }
 
@@ -551,7 +533,6 @@ els.exportBtn.addEventListener("click", async () => {
 els.resetViewBtn.addEventListener("click", () => {
   resetCamera();
   redraw();
-  updateMeta();
 });
 
 els.optAxes.addEventListener("change", () => redraw());
@@ -612,5 +593,5 @@ els.canvas.addEventListener("pointerup", endDrag);
 els.canvas.addEventListener("pointercancel", endDrag);
 
 clearView();
-setStatus("Pick the region folder inside your world save.");
+setStatus("This can take a minute.");
 setProgress(0, 0);

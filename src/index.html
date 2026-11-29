@@ -15,71 +15,101 @@
   <body>
     <main class="app">
       <header class="hero">
-        <p class="brand">mc-world-map</p>
-        <h1>Flat map from your world</h1>
-        <p class="lede">
-          Choose a Java Edition <code>region</code> folder. Rendering stays in
-          your browser — nothing is uploaded.
-        </p>
+        <h1>Save a 2D map image of your Minecraft world</h1>
       </header>
 
-      <div class="controls">
-        <button type="button" class="btn btn-primary" id="pick-folder">
-          Choose region folder
-        </button>
-        <button type="button" class="btn btn-secondary" id="export-png" disabled>
-          Export PNG
-        </button>
-        <input
-          type="file"
-          id="folder-input"
-          webkitdirectory
-          directory
-          multiple
-          hidden
-          accept=".mca"
-        />
-      </div>
+      <section class="panels" aria-label="Map setup">
+        <div class="panel panel-source">
+          <h2 class="panel-heading">1. Find your world files</h2>
+          <p class="panel-copy">
+            Open the <code>region</code> folder inside your Java world save.
+            Usually:
+          </p>
+          <p class="panel-copy">
+            <code>.minecraft/saves/&lt;World&gt;/region</code>.
+          </p>
+          <p class="panel-copy">
+            It should contain <code>.mca</code> files.
+          </p>
+          <p class="panel-copy">
+            It's all local in your browser: No installs, no uploads!
+          </p>
+          <button type="button" class="btn btn-primary" id="pick-folder">
+            Choose region folder
+          </button>
+          <input
+            type="file"
+            id="folder-input"
+            webkitdirectory
+            directory
+            multiple
+            hidden
+            accept=".mca"
+          />
+        </div>
 
-      <div class="toolbar">
-        <div class="overlay-options">
-          <label class="check">
-            <input type="checkbox" id="opt-axes" />
-            Axes
-          </label>
-          <label class="check check-number">
-            Grid
-            <input
-              type="number"
-              id="opt-grid-step"
-              min="0"
-              max="64"
-              step="1"
-              value="0"
-              title="0 = off; each step is 16 blocks"
+        <div class="panel panel-local">
+          <h2 class="panel-heading">2. Wait for the map</h2>
+          <div class="progress-block">
+            <div class="progress-track">
+              <progress
+                id="progress"
+                max="100"
+                value="0"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              ></progress>
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p class="status" id="status" role="status">This can take a minute.</p>
+          </div>
+          <figure class="example">
+            <img
+              class="example-map"
+              src="./example_1.png"
+              alt="Example top-down Minecraft world map"
+              width="480"
+              height="480"
             />
-            <span class="check-hint">×16</span>
-          </label>
+            <figcaption class="example-hint">example output</figcaption>
+          </figure>
         </div>
-      </div>
 
-      <div class="progress-block">
-        <div class="progress-track">
-          <progress
-            id="progress"
-            max="100"
-            value="0"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
-          ></progress>
-          <div class="progress-fill" id="progress-fill"></div>
+        <div class="panel panel-export">
+          <h2 class="panel-heading">3. Explore and export</h2>
+          <p class="panel-copy">
+            Optionally turn on a grid and set the spacing (each step is 16
+            blocks). Show axes if you want world coordinates.
+          </p>
+          <div class="overlay-options">
+            <label class="check">
+              <input type="checkbox" id="opt-axes" />
+              Show axes
+            </label>
+            <label class="check check-number">
+              Grid
+              <input
+                type="number"
+                id="opt-grid-step"
+                min="0"
+                max="64"
+                step="1"
+                value="0"
+                title="0 = off; each step is 16 blocks"
+              />
+              <span class="check-hint">×16</span>
+            </label>
+          </div>
+          <p class="panel-copy">
+            Download the PNG here, or explore the full map below. Scroll to
+            zoom, drag to pan.
+          </p>
+          <button type="button" class="btn btn-secondary" id="export-png" disabled>
+            Export PNG
+          </button>
         </div>
-        <p class="status" id="status" role="status">
-          Pick the <code>region</code> folder inside your world save.
-        </p>
-        <p class="meta" id="meta"></p>
-      </div>
+      </section>
 
       <div class="stage-wrap">
         <div class="stage" id="stage">
@@ -97,6 +127,21 @@
           </button>
         </p>
       </div>
+
+      <footer class="site-footer">
+        <p>
+          You can inspect the code
+          <a
+            href="https://github.com/NikosiaPhD/mc-world-map-renderer"
+            rel="noopener noreferrer"
+            >here</a
+          >.
+        </p>
+        <p>
+          Check out my other work and content:
+          <code>NikosiaPhD</code> on all platforms.
+        </p>
+      </footer>
     </main>
     <script type="module" src="./app.js"></script>
   </body>
