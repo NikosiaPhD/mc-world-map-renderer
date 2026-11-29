@@ -12,14 +12,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from mc_world_map.chunk_surface import AIR_IDS, surface_blocks
-from mc_world_map.colors import (
+from backend.chunk_surface import AIR_IDS, surface_blocks
+from backend.colors import (
     DEFAULT_RGB,
     UNEXPLORED_ID,
     UNEXPLORED_RGB,
     color_for,
 )
-from mc_world_map.region_reader import (
+from backend.region_reader import (
     RegionFile,
     chunk_world_origin,
     iter_region_files,

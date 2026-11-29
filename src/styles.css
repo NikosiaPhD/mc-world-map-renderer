@@ -290,15 +290,9 @@ h1 {
   outline-offset: 2px;
 }
 
-.hint {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--muted);
-}
-
-.hint code {
+.status code {
   font-family: var(--font-mono);
-  font-size: 0.84em;
+  font-size: 0.9em;
   color: var(--sand);
 }
 

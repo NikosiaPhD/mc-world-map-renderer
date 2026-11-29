@@ -7,8 +7,8 @@ import logging
 import sys
 from pathlib import Path
 
-from mc_world_map.render import render_world
-from mc_world_map.safety import (
+from backend.render import render_world
+from backend.safety import (
     assert_output_outside_world,
     dimension_region_dir,
     resolve_world_root,

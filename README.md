@@ -1,79 +1,69 @@
 # mc-world-map
 
-Read-only tool that scans a Java Edition Minecraft world and renders a flat
-top-down map (1 pixel per block) of explored terrain.
+Flat top-down map of a Java Edition Minecraft world (1 pixel per block). World
+files stay on your machine — nothing is uploaded.
 
-## Safety guarantees
+## Browser (recommended)
 
-- **World files are never modified.** Region (`.mca`) files are opened with
-  `"rb"` only. This project never writes into the world folder.
-- **Nothing is uploaded.** There is no network usage, telemetry, or remote
-  dependency at runtime beyond packages you install locally with `uv`.
-- **Output stays separate.** All artefacts go under the `--output` directory.
-  The CLI refuses to run if that path sits inside the world folder.
+Open the hosted app:
 
-### Minecraft libraries
+**https://nikosiaphd.github.io/mc-world-map-renderer/**
 
-| Package | Role | Why we trust it |
-|---------|------|-----------------|
-| [`amulet-nbt`](https://github.com/Amulet-Team/Amulet-NBT) | Parse chunk NBT | Maintained by the Amulet Map Editor team; NBT only (no world writer) |
-| `lz4` | Decompress modern region payloads | Widely used, standard codec |
+1. Click **Choose region folder**
+2. Select the `region` folder inside your world save  
+   (e.g. `.minecraft/saves/<World>/region`)
+3. Wait for tiles to render, then **Export PNG**
 
-We intentionally **do not** use `amulet-core` or Anvil writer libraries, which
-open worlds for read/write and expose `save()` APIs. Region reading is a small
-in-repo module that only reads bytes.
+Scroll to zoom, drag to pan. Use Chromium-based browsers for the folder picker;
+others fall back to a file chooser.
 
-## Browser demo
+### Run locally
 
-A client-only MVP lives in [`web/`](web/): pick a `region/` folder, render each
-`.mca` into a 512×512 PNG tile (sequentially), paint the map progressively, then
-export a merged PNG. See [web/README.md](web/README.md).
+Serve `src/` over HTTP (opening the HTML file directly will fail — browsers
+block ES modules on `file://`):
 
-## Requirements
+```bash
+python -m http.server 8080 --directory src
+```
 
-- Python 3.12+
-- [uv](https://docs.astral.sh/uv/)
-- A Java Edition world (Anvil format, primarily 1.18+)
+Then open http://localhost:8080
 
-## Usage
+## Python CLI (high-throughput)
+
+The CLI is optional. Prefer the browser for interactive use. Use Python when
+you need parallel region workers, batch jobs, or `map.json` / `blocks.npz`
+alongside the PNG.
+
+Requirements: Python 3.12+, [uv](https://docs.astral.sh/uv/)
 
 ```bash
 uv sync
 uv run mc-map render "C:\path\to\your\world" -o ./map-out
 ```
 
-Optional dimension (default: overworld) and worker count:
-
 ```bash
 uv run mc-map render "C:\path\to\your\world" -o ./map-out --dimension nether
 uv run mc-map render "C:\path\to\your\world" -o ./map-out -j 8
 ```
 
-Region files are processed in parallel (one worker per `.mca` by default, up to
-your CPU count). Surface extraction only decodes the chunk sections touched by
-the heightmap, reading a single packed block index per column.
-You can also pass a `region/` folder directly instead of the world root.
+You can pass a `region/` folder instead of the world root. Output never writes
+inside the world folder.
 
-## Output
+### Output
 
 ```
 map-out/
   map.png      # RGB preview; black = unexplored
-  map.json     # bounds, palette, coordinate contract for a future UI
-  blocks.npz   # uint16 palette indices per pixel (key: "indices")
+  map.json     # bounds, palette, coordinate contract
+  blocks.npz   # uint16 palette indices (key: "indices")
 ```
 
-Coordinate mapping (also documented in `map.json`):
-
-- Pixel `(px, pz)` → world block `(origin_x + px, origin_z + pz)`
-- World `(wx, wz)` → pixel `(wx - origin_x, wz - origin_z)`
-
-Index `0` in `blocks.npz` means unexplored (RGB black). Other indices map to
-entries in `map.json` → `palette`.
+- Pixel `(px, pz)` → world `(origin_x + px, origin_z + pz)`
+- Index `0` = unexplored
 
 ## Notes
 
-- Only common surface blocks have hand-tuned colours; unknown / newer blocks
-  share one default colour.
-- No topography shading, caves, biomes, or lighting — flat surface only.
-- Pre-1.18 worlds are best-effort; 1.18+ is the primary target.
+- Targets Anvil regions, primarily 1.18+
+- Flat surface colors only (no shading, caves, biomes, or lighting)
+- Browser export rejects maps with an edge over 16384 px
+- License: MIT

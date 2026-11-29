@@ -385,6 +385,8 @@ async function processRegions(files) {
       );
     });
 
+  let skipped = 0;
+
   try {
     for (let i = 0; i < files.length; i++) {
       if (myJob !== jobId) break;
@@ -401,10 +403,11 @@ async function processRegions(files) {
       tileDurationsMs.push(elapsed);
 
       if (!result.ok) {
+        skipped += 1;
         console.warn(fileEntry.name, result.error);
         setProgress(i + 1, files.length);
         setStatus(
-          `Skipped ${fileEntry.name} (${i + 1} / ${files.length})${etaSuffix(i + 1, files.length)}…`,
+          `Could not read ${fileEntry.name} (${i + 1} / ${files.length})${etaSuffix(i + 1, files.length)}…`,
         );
         continue;
       }
@@ -438,11 +441,20 @@ async function processRegions(files) {
     if (myJob === jobId) {
       const done = tiles.size;
       const totalMs = tileDurationsMs.reduce((a, b) => a + b, 0);
-      setStatus(
-        done
-          ? `Done — ${done} tile${done === 1 ? "" : "s"} in ${formatDuration(totalMs)}. Export merges full-resolution PNGs.`
-          : "Finished, but no readable chunks were found.",
-      );
+      if (!done) {
+        setStatus(
+          skipped
+            ? `No readable regions (${skipped} file${skipped === 1 ? "" : "s"} failed).`
+            : "No readable chunks were found in those region files.",
+        );
+      } else {
+        const skipNote = skipped
+          ? ` · ${skipped} skipped`
+          : "";
+        setStatus(
+          `Done — ${done} tile${done === 1 ? "" : "s"} in ${formatDuration(totalMs)}${skipNote}.`,
+        );
+      }
       els.exportBtn.disabled = done === 0;
     }
   } finally {
@@ -600,5 +612,5 @@ els.canvas.addEventListener("pointerup", endDrag);
 els.canvas.addEventListener("pointercancel", endDrag);
 
 clearView();
-setStatus("Choose a region folder containing r.*.*.mca files.");
+setStatus("Pick the region folder inside your world save.");
 setProgress(0, 0);

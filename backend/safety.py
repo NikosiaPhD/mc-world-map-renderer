@@ -43,11 +43,11 @@ def dimension_region_dir(world_or_region: Path, dimension: str) -> Path:
     """
     root = world_or_region.resolve()
 
-    # Caller already pointed at a region folder.
-    if root.name == "region" and any(root.glob("r.*.*.mca")):
+    # Caller already pointed at a folder of .mca files (often named region/).
+    if any(root.glob("r.*.*.mca")):
         if dimension != "overworld":
             raise ValueError(
-                "A region/ path was given; --dimension other than overworld "
+                "A region folder was given; --dimension other than overworld "
                 "is not supported in that mode. Pass the world root instead."
             )
         return root
